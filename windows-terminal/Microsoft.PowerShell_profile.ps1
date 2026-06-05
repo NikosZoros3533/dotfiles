@@ -97,7 +97,7 @@ function git-construct
     Write-Host "✅ Repository is up to date and pushed successfully!" -ForegroundColor Green
 }
 
-function cfd
+function fcd
 {
     param (
         [string]$query
@@ -148,6 +148,44 @@ function cfd
         {
             Set-Location $resultsArray[$choice]
         }
+    }
+}
+
+function ship {
+    param(
+        [string]$m = "..."
+    )
+
+    # Check if we're inside a git repo
+    git rev-parse --is-inside-work-tree *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Not inside a git repository." -ForegroundColor Red
+        return
+    }
+
+    # Add all changes
+    git add .
+
+    # Check if there is anything to commit
+    git diff --cached --quiet
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Nothing to commit." -ForegroundColor Yellow
+        return
+    }
+
+    # Commit
+    git commit -m $m
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Commit failed." -ForegroundColor Red
+        return
+    }
+
+    # Push
+    git push
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Changes shipped successfully." -ForegroundColor Green
     }
 }
 
