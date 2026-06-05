@@ -153,27 +153,29 @@ function fcd
 
 function ship {
     param(
-        [string]$m = "..."
+        [string]$m = "...",
+        [switch]$force
     )
 
-    # Check if we're inside a git repo
     git rev-parse --is-inside-work-tree *> $null
+
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Not inside a git repository." -ForegroundColor Red
         return
     }
 
-    # Add all changes
+    $branch = git branch --show-current
+
+    Write-Host "Branch: $branch" -ForegroundColor Cyan
+
     git add .
 
-    # Check if there is anything to commit
     git diff --cached --quiet
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Nothing to commit." -ForegroundColor Yellow
         return
     }
 
-    # Commit
     git commit -m $m
 
     if ($LASTEXITCODE -ne 0) {
@@ -181,7 +183,6 @@ function ship {
         return
     }
 
-    # Push
     git push
 
     if ($LASTEXITCODE -eq 0) {
